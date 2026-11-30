@@ -14,7 +14,9 @@ Uma seção por rodada, a mais recente no topo. Escrito para quem usa o sistema.
 - **Ordene por Cliente ou por Fundo** clicando na setinha do título da coluna;
   clique de novo para inverter (A→Z / Z→A). Ordenando por fundo, você vê de
   uma vez todas as operações paradas em cada fundo.
-- **Filtre por vários status** de uma vez, no título da coluna Status.
+- **Filtre por vários status** de uma vez, no título da coluna Status. Com
+  vários escolhidos, o filtro mostra só as bolinhas coloridas e "N status"
+  (passe o mouse para ver quais); com o filtro ligado, a borda fica amarela.
 - Clique numa linha para abrir a operação.
 
 ---

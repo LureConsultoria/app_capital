@@ -647,6 +647,12 @@ await passo(pagina, 'operacao-aba-requerencias-filtro-status', async () => {
 await passo(pagina, 'operacao-aba-requerencias-filtrada', async () => {
   await pagina.keyboard.press('Escape');
   await pagina.waitForSelector('.lc-popover', { state: 'detached', timeout: 5000 });
+  // Vários status viram resumo numa linha só ("2 status"), não fichas empilhadas.
+  const gatilho = pagina.locator('.tabela-requerencias .th-filtro .gatilho');
+  const texto = (await gatilho.innerText()).trim();
+  if (!/^2 status$/.test(texto)) throw new Error(`gatilho do filtro mostra "${texto}", esperado "2 status"`);
+  const { alto, rolagem } = await gatilho.evaluate((el) => ({ alto: el.clientHeight, rolagem: el.scrollHeight }));
+  if (rolagem > alto + 1) throw new Error(`conteúdo do gatilho vaza: ${rolagem}px em ${alto}px`);
 });
 
 await passo(pagina, 'operacao-dialogo', async () => {

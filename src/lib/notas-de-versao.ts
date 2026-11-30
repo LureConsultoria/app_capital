@@ -38,7 +38,7 @@ export const NOTAS_DE_VERSAO: RodadaDeNotas[] = [
           },
           {
             "tipo": "item",
-            "texto": "**Filtre por vários status** de uma vez, no título da coluna Status."
+            "texto": "**Filtre por vários status** de uma vez, no título da coluna Status. Com vários escolhidos, o filtro mostra só as bolinhas coloridas e \"N status\" (passe o mouse para ver quais); com o filtro ligado, a borda fica amarela."
           },
           {
             "tipo": "item",

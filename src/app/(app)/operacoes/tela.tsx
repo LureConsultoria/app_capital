@@ -663,6 +663,7 @@ function AbaRequerencias({
                     className="th-filtro__seletor"
                     nome="filtro-status"
                     placeholder="Todos"
+                    resumo="status"
                     opcoes={opcoesStatus}
                     aoMudar={setFiltroStatus}
                   />
