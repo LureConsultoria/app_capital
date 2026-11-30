@@ -381,6 +381,12 @@ export interface SeletorMultiploProps {
   aoMudar?: (valores: string[]) => void;
   /** Id da <form> quando o seletor fica fora dela: os valores viajam no envio pelo `form=`. */
   form?: string;
+  /**
+   * Gatilho em uma linha só, sem fichas: um escolhido mostra ponto + rótulo;
+   * vários mostram os pontos sobrepostos e "N {resumo}". Para filtro em
+   * cabeçalho de tabela, onde fichas não cabem. Ex.: `resumo="status"`.
+   */
+  resumo?: string;
 }
 
 /** Escolha de vários valores, no mesmo menu — que não fecha a cada clique. */
@@ -396,6 +402,7 @@ export function SeletorMultiploPopup({
   todas,
   aoMudar,
   form,
+  resumo,
 }: SeletorMultiploProps) {
   const [escolhidos, setEscolhidos] = useState<string[]>(inicial);
   const [aberto, setAberto] = useState(false);
@@ -421,14 +428,42 @@ export function SeletorMultiploPopup({
       <button
         ref={gatilho}
         type="button"
-        className={['gatilho', aberto && 'gatilho--aberto'].filter(Boolean).join(' ')}
+        className={[
+          'gatilho',
+          aberto && 'gatilho--aberto',
+          resumo && escolhidos.length > 0 && 'gatilho--filtrando',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         disabled={desabilitado}
         onClick={() => setAberto((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={aberto}
+        title={
+          resumo && escolhidos.length
+            ? escolhidos.map((v) => porValor.get(v)?.rotulo ?? v).join(', ')
+            : undefined
+        }
       >
         {escolhidos.length === 0 ? (
           <span className="gatilho__vazio">{placeholder}</span>
+        ) : resumo ? (
+          <span className="gatilho__valor">
+            <span className="gatilho__pontos" aria-hidden>
+              {escolhidos.slice(0, 4).map((v) => (
+                <span
+                  key={v}
+                  className="gatilho__ponto"
+                  style={{ background: porValor.get(v)?.cor ?? 'var(--text-muted)' }}
+                />
+              ))}
+            </span>
+            <span className="gatilho__texto">
+              {escolhidos.length === 1
+                ? (porValor.get(escolhidos[0])?.rotulo ?? escolhidos[0])
+                : `${escolhidos.length} ${resumo}`}
+            </span>
+          </span>
         ) : (
           <span className={todas ? "gatilho__fichas gatilho__fichas--todas" : "gatilho__fichas"}>
             {(todas ? escolhidos : escolhidos.slice(0, 3)).map((v) => (

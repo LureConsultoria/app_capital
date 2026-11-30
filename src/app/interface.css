@@ -211,6 +211,37 @@ body {
   flex: none;
 }
 
+/*
+  Resumo do seletor múltiplo (prop `resumo`): pontos coloridos sobrepostos,
+  com anel na cor do fundo para separar um do outro, e o texto em reticências.
+*/
+.gatilho__pontos {
+  display: inline-flex;
+  flex: none;
+  /* O anel de 2px não pode ser cortado pelo `overflow: hidden` do valor. */
+  padding: 2px;
+}
+
+.gatilho__pontos .gatilho__ponto {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.gatilho__pontos .gatilho__ponto + .gatilho__ponto {
+  margin-left: -3px;
+}
+
+.gatilho__texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Filtro valendo: borda em destaque, para não passar despercebido. */
+.gatilho--filtrando {
+  border-color: var(--accent);
+}
+
 .gatilho__fichas {
   display: flex;
   align-items: center;
