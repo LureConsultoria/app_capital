@@ -383,7 +383,7 @@ export interface SeletorMultiploProps {
   form?: string;
   /**
    * Gatilho em uma linha só, sem fichas: um escolhido mostra ponto + rótulo;
-   * vários mostram os pontos sobrepostos e "N {resumo}". Para filtro em
+   * vários mostram um ponto colorido por escolhido e "N {resumo}". Para filtro em
    * cabeçalho de tabela, onde fichas não cabem. Ex.: `resumo="status"`.
    */
   resumo?: string;
@@ -450,7 +450,7 @@ export function SeletorMultiploPopup({
         ) : resumo ? (
           <span className="gatilho__valor">
             <span className="gatilho__pontos" aria-hidden>
-              {escolhidos.slice(0, 4).map((v) => (
+              {escolhidos.map((v) => (
                 <span
                   key={v}
                   className="gatilho__ponto"
@@ -458,7 +458,7 @@ export function SeletorMultiploPopup({
                 />
               ))}
             </span>
-            <span className="gatilho__texto">
+            <span className={escolhidos.length === 1 ? 'gatilho__texto gatilho__texto--rotulo' : 'gatilho__texto'}>
               {escolhidos.length === 1
                 ? (porValor.get(escolhidos[0])?.rotulo ?? escolhidos[0])
                 : `${escolhidos.length} ${resumo}`}

@@ -212,29 +212,30 @@ body {
 }
 
 /*
-  Resumo do seletor múltiplo (prop `resumo`): pontos coloridos sobrepostos,
-  com anel na cor do fundo para separar um do outro, e o texto em reticências.
+  Resumo do seletor múltiplo (prop `resumo`): um ponto colorido por escolhido,
+  lado a lado, e o texto "N status". Se faltar largura, os pontos é que
+  cedem (cortados no fim) — o texto com a contagem fica sempre visível.
 */
 .gatilho__pontos {
   display: inline-flex;
-  flex: none;
-  /* O anel de 2px não pode ser cortado pelo `overflow: hidden` do valor. */
-  padding: 2px;
-}
-
-.gatilho__pontos .gatilho__ponto {
-  box-shadow: 0 0 0 2px var(--surface);
-}
-
-.gatilho__pontos .gatilho__ponto + .gatilho__ponto {
-  margin-left: -3px;
+  align-items: center;
+  gap: 3px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .gatilho__texto {
+  flex: none;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Um escolhido só: o rótulo é que encolhe, com reticências. */
+.gatilho__texto--rotulo {
+  flex: 0 1 auto;
 }
 
 /* Filtro valendo: borda em destaque, para não passar despercebido. */

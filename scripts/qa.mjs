@@ -640,8 +640,9 @@ await passo(pagina, 'operacao-aba-requerencias-filtro-status', async () => {
   await pagina.waitForSelector('.lc-popover .opcoes__item', { timeout: 5000 });
   await confereMenu(pagina, 'filtro de status da aba Requerências', 0);
   // Dois status de uma vez — o menu é múltiplo e não fecha a cada clique.
+  // O 1º e o 3º são de grupos de cor diferentes — a captura mostra duas cores.
   await pagina.locator('.lc-popover .opcoes__item').nth(0).click();
-  await pagina.locator('.lc-popover .opcoes__item').nth(1).click();
+  await pagina.locator('.lc-popover .opcoes__item').nth(2).click();
 });
 
 await passo(pagina, 'operacao-aba-requerencias-filtrada', async () => {
