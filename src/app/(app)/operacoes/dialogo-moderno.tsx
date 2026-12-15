@@ -148,7 +148,7 @@ export function DialogoOperacaoModerno({
         aberto={aberto}
         aoFechar={aoFechar}
         titulo={nova ? 'Nova Operação' : 'Editar operação'}
-        largura="lg"
+        largura="tela"
         className="ui2-dialogo ui2-dialogo--operacao dialogo-operacao"
         cabecalho={
           <CabecaDaFicha

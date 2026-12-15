@@ -126,7 +126,7 @@ export function DialogoOperacao({
           ? [nomeCliente, operacao?.identificador].filter(Boolean).join(' · ')
           : operacao?.identificador ?? undefined
       }
-      largura="lg"
+      largura="tela"
       className="dialogo-operacao"
       rodape={
         <>
