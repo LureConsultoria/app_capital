@@ -21,8 +21,9 @@
   vertical-align: top;
 }
 
+/* pre-line: o Enter digitado no campo vira quebra de linha na tabela (pedido de 16/12/2026). */
 .tabela-etapas td.na-mao-de {
-  white-space: normal;
+  white-space: pre-line;
   overflow: visible;
   text-overflow: clip;
   overflow-wrap: anywhere;
