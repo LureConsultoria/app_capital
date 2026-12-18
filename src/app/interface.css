@@ -837,6 +837,9 @@ textarea.lc-field__input {
 
 .lc-popover__pe {
   display: flex;
+  /* Nos filtros cabem até três botões; faltando largura, descem em vez de vazar. */
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
   align-items: center;
   gap: var(--space-3);
   flex: none;

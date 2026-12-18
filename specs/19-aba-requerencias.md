@@ -42,6 +42,10 @@ pop-up da operação.
   Cliente e Fundo mantêm a setinha de ordenar, ao lado do filtro. As opções são
   só o que aparece na aba, em ordem alfabética; o menu tem busca a partir de 8
   opções. Os quatro filtros somam: a linha precisa passar em todos.
+- Os quatro filtros têm **Selecionar todos** no rodapé do menu (18/12/2026):
+  marca tudo para a pessoa desmarcar o que não quer. A contagem do rodapé vira
+  "N de total". Vale para todo seletor de filtro (`resumo`), não para campos de
+  formulário.
 - **Não há busca na tabela** — pedido explícito. A busca existe só dentro do
   menu do filtro.
 
