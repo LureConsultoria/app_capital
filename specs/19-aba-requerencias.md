@@ -37,8 +37,13 @@ pop-up da operação.
 - Abre ordenada por Cliente, A→Z.
 - **Status** tem o filtro no próprio cabeçalho, de **vários status ao mesmo
   tempo**. Nenhum marcado = todos.
-- **Não há busca por nome** — pedido explícito: quem quer um cliente busca na
-  aba Cliente.
+- **Cliente**, **Identificador** e **Fundo** também têm esse filtro de vários
+  valores no cabeçalho, com as bolinhas no gatilho (decidido em 18/12/2026).
+  Cliente e Fundo mantêm a setinha de ordenar, ao lado do filtro. As opções são
+  só o que aparece na aba, em ordem alfabética; o menu tem busca a partir de 8
+  opções. Os quatro filtros somam: a linha precisa passar em todos.
+- **Não há busca na tabela** — pedido explícito. A busca existe só dentro do
+  menu do filtro.
 
 ## O que entra
 

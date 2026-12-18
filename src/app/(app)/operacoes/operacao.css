@@ -57,7 +57,8 @@
   min-width: 0;
 }
 
-.th-filtro__caixa > span:first-child {
+/* O rótulo (texto ou o botão de ordenar, na aba Requerências) não encolhe. */
+.th-filtro__caixa > :first-child {
   flex: none;
 }
 

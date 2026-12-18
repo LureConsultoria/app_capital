@@ -2,7 +2,7 @@
 
 import { classeDestaque, useDestaque } from '@/components/ui/aviso';
 import { Indicador } from '@/components/ui/indicador';
-import { useCallback, useMemo, useState, useTransition } from 'react';
+import { useCallback, useMemo, useState, useTransition, type ReactNode } from 'react';
 import { Botao, Vazio } from '@/components/ui/base';
 import { TopoDaTela } from '@/components/ui/casca';
 import { AcoesLinha, BlocoArquivados, Busca, ConfirmarExclusao, ItemDaLista } from '@/components/listas';
@@ -553,8 +553,10 @@ type ColunaOrdem = 'cliente' | 'fundo';
  * etapa, o nome do cliente repetindo em cada uma. Serve para, de manhã, ver o
  * que está pendente em cada fundo sem abrir cliente por cliente.
  *
- * Cliente e Fundo ordenam pela setinha do cabeçalho (A→Z / Z→A); Status filtra
- * por vários status de uma vez. Não há busca — pedido explícito.
+ * Cliente e Fundo ordenam pela setinha do cabeçalho (A→Z / Z→A). Cliente,
+ * Identificador, Fundo e Status filtram por vários valores de uma vez (o de
+ * Cliente, Identificador e Fundo pedido em 18/12/2026); os filtros somam. Não há
+ * busca na tabela — pedido explícito; a busca dentro do menu do filtro, sim.
  */
 function AbaRequerencias({
   etapas,
@@ -577,10 +579,46 @@ function AbaRequerencias({
   const [ordem, setOrdem] = useState<{ coluna: ColunaOrdem; asc: boolean }>({ coluna: 'cliente', asc: true });
   /** Vazio = todos os status. */
   const [filtroStatus, setFiltroStatus] = useState<string[]>([]);
+  /** Vazio = todos. Cliente e Fundo guardam o id; Identificador, o próprio texto. */
+  const [filtroCliente, setFiltroCliente] = useState<string[]>([]);
+  const [filtroIdentificador, setFiltroIdentificador] = useState<string[]>([]);
+  const [filtroFundo, setFiltroFundo] = useState<string[]>([]);
 
   const statusPorId = useMemo(() => new Map(statusEtapa.map((s) => [s.id, s])), [statusEtapa]);
   const operacaoPorId = useMemo(() => new Map(operacoes.map((o) => [o.id, o])), [operacoes]);
   const nomeFundo = useMemo(() => new Map(fornecedores.map((f) => [f.id, f.nome_fundo])), [fornecedores]);
+
+  /** As etapas que a aba mostra, antes de qualquer filtro. */
+  const etapasDaAba = useMemo(
+    () =>
+      etapas.filter(
+        (e) => operacaoPorId.has(e.operacao_id) && !(e.cliente_id && clientesArquivados.has(e.cliente_id)),
+      ),
+    [etapas, operacaoPorId, clientesArquivados],
+  );
+
+  /**
+   * Opções de Cliente, Identificador e Fundo: só o que aparece na aba, em ordem
+   * alfabética. Sem cor própria — a bolinha do gatilho fica na cor neutra.
+   */
+  const { opcoesCliente, opcoesIdentificador, opcoesFundo } = useMemo(() => {
+    const clientes = new Map<string, string>();
+    const identificadores = new Set<string>();
+    const fundos = new Map<string, string>();
+    for (const e of etapasDaAba) {
+      if (e.cliente_id) clientes.set(e.cliente_id, nomeCliente.get(e.cliente_id) || '-');
+      const ident = operacaoPorId.get(e.operacao_id)?.identificador;
+      if (ident) identificadores.add(ident);
+      if (e.fornecedor_id) fundos.set(e.fornecedor_id, nomeFundo.get(e.fornecedor_id) || '-');
+    }
+    const porRotulo = (a: { rotulo: string }, b: { rotulo: string }) =>
+      a.rotulo.localeCompare(b.rotulo, 'pt-BR', { sensitivity: 'base' });
+    return {
+      opcoesCliente: [...clientes].map(([valor, rotulo]) => ({ valor, rotulo })).sort(porRotulo),
+      opcoesIdentificador: [...identificadores].map((v) => ({ valor: v, rotulo: v })).sort(porRotulo),
+      opcoesFundo: [...fundos].map(([valor, rotulo]) => ({ valor, rotulo })).sort(porRotulo),
+    };
+  }, [etapasDaAba, nomeCliente, nomeFundo, operacaoPorId]);
 
   const opcoesStatus = useMemo(
     () =>
@@ -594,9 +632,17 @@ function AbaRequerencias({
 
   const linhas = useMemo(() => {
     const filtro = new Set(filtroStatus);
-    const comChave = etapas
-      .filter((e) => operacaoPorId.has(e.operacao_id) && !(e.cliente_id && clientesArquivados.has(e.cliente_id)))
+    const clientes = new Set(filtroCliente);
+    const identificadores = new Set(filtroIdentificador);
+    const fundos = new Set(filtroFundo);
+    // Os quatro filtros somam: a etapa precisa passar em todos.
+    const comChave = etapasDaAba
       .filter((e) => filtro.size === 0 || filtro.has(String(e.status_id)))
+      .filter((e) => clientes.size === 0 || (!!e.cliente_id && clientes.has(e.cliente_id)))
+      .filter(
+        (e) => identificadores.size === 0 || identificadores.has(operacaoPorId.get(e.operacao_id)?.identificador ?? ''),
+      )
+      .filter((e) => fundos.size === 0 || (!!e.fornecedor_id && fundos.has(e.fornecedor_id)))
       .map((e) => ({
         e,
         cliente: (e.cliente_id && nomeCliente.get(e.cliente_id)) || '',
@@ -615,26 +661,48 @@ function AbaRequerencias({
         // Empate: a outra coluna, sempre A→Z — agrupa o fundo dentro do cliente e vice-versa.
         cmp(a[outra], b[outra], true),
     );
-  }, [etapas, filtroStatus, ordem, operacaoPorId, clientesArquivados, nomeCliente, nomeFundo]);
+  }, [etapasDaAba, filtroStatus, filtroCliente, filtroIdentificador, filtroFundo, ordem, operacaoPorId, nomeCliente, nomeFundo]);
+  const filtrando = filtroStatus.length + filtroCliente.length + filtroIdentificador.length + filtroFundo.length > 0;
 
   const tabela = useListaIncremental(linhas);
 
   const alternarOrdem = (coluna: ColunaOrdem) =>
     setOrdem((o) => (o.coluna === coluna ? { coluna, asc: !o.asc } : { coluna, asc: true }));
 
-  const cabecalhoOrdenavel = (coluna: ColunaOrdem, rotulo: string) => {
+  /** Filtro de vários valores no cabeçalho — o mesmo do Status, com as bolinhas. */
+  const filtroDoCabecalho = (
+    nome: string,
+    resumo: string,
+    opcoes: Array<{ valor: string; rotulo: string }>,
+    aoMudar: (v: string[]) => void,
+  ) => (
+    <SeletorMultiploPopup
+      className="th-filtro__seletor"
+      nome={nome}
+      placeholder="Todos"
+      resumo={resumo}
+      opcoes={opcoes}
+      aoMudar={aoMudar}
+    />
+  );
+
+  /** Cliente e Fundo: a setinha de ordenar continua, com o filtro ao lado. */
+  const cabecalhoOrdenavel = (coluna: ColunaOrdem, rotulo: string, filtro: ReactNode) => {
     const ativa = ordem.coluna === coluna;
     return (
-      <th scope="col" aria-sort={ativa ? (ordem.asc ? 'ascending' : 'descending') : 'none'}>
-        <button
-          type="button"
-          className={['th-ordenar', ativa && 'th-ordenar--ativa'].filter(Boolean).join(' ')}
-          onClick={() => alternarOrdem(coluna)}
-          title={ativa && ordem.asc ? 'Ordenar de Z a A' : 'Ordenar de A a Z'}
-        >
-          {rotulo}
-          {ativa && !ordem.asc ? <IconeChevronCima tamanho={13} /> : <IconeChevronBaixo tamanho={13} />}
-        </button>
+      <th scope="col" className="th-filtro" aria-sort={ativa ? (ordem.asc ? 'ascending' : 'descending') : 'none'}>
+        <span className="th-filtro__caixa">
+          <button
+            type="button"
+            className={['th-ordenar', ativa && 'th-ordenar--ativa'].filter(Boolean).join(' ')}
+            onClick={() => alternarOrdem(coluna)}
+            title={ativa && ordem.asc ? 'Ordenar de Z a A' : 'Ordenar de A a Z'}
+          >
+            {rotulo}
+            {ativa && !ordem.asc ? <IconeChevronCima tamanho={13} /> : <IconeChevronBaixo tamanho={13} />}
+          </button>
+          {filtro}
+        </span>
       </th>
     );
   };
@@ -652,9 +720,18 @@ function AbaRequerencias({
           </colgroup>
           <thead>
             <tr>
-              {cabecalhoOrdenavel('cliente', 'Cliente')}
-              <th scope="col">Identificador</th>
-              {cabecalhoOrdenavel('fundo', 'Fundo')}
+              {cabecalhoOrdenavel(
+                'cliente',
+                'Cliente',
+                filtroDoCabecalho('filtro-cliente', 'clientes', opcoesCliente, setFiltroCliente),
+              )}
+              <th scope="col" className="th-filtro">
+                <span className="th-filtro__caixa">
+                  <span>Identificador</span>
+                  {filtroDoCabecalho('filtro-identificador', 'identificadores', opcoesIdentificador, setFiltroIdentificador)}
+                </span>
+              </th>
+              {cabecalhoOrdenavel('fundo', 'Fundo', filtroDoCabecalho('filtro-fundo', 'fundos', opcoesFundo, setFiltroFundo))}
               {/* Filtro no próprio cabeçalho, como na aba Fornecedor — mas de vários status. */}
               <th scope="col" className="th-filtro">
                 <span className="th-filtro__caixa">
@@ -692,7 +769,7 @@ function AbaRequerencias({
             {linhas.length === 0 ? (
               <tr>
                 <td colSpan={5} className="apoio">
-                  {filtroStatus.length ? 'Nenhuma etapa com estes status.' : 'Nenhuma etapa ainda.'}
+                  {filtrando ? 'Nenhuma etapa com estes filtros.' : 'Nenhuma etapa ainda.'}
                 </td>
               </tr>
             ) : null}
