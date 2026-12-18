@@ -492,8 +492,28 @@ export function SeletorMultiploPopup({
         rodape={
           <>
             <span className="apoio">
-              {escolhidos.length ? `${escolhidos.length} selecionado(s)` : 'Nenhum selecionado'}
+              {resumo
+                ? escolhidos.length
+                  ? `${escolhidos.length} de ${opcoes.length}`
+                  : 'Nenhum'
+                : escolhidos.length
+                  ? `${escolhidos.length} selecionado(s)`
+                  : 'Nenhum selecionado'}
             </span>
+            {/* Só nos filtros: marcar tudo e desmarcar o que não quer (pedido de 18/12/2026). */}
+            {resumo && escolhidos.length < opcoes.length ? (
+              <Botao
+                variante="tertiary"
+                tamanho="sm"
+                onClick={() => {
+                  const todos = opcoes.map((o) => o.valor);
+                  setEscolhidos(todos);
+                  aoMudar?.(todos);
+                }}
+              >
+                Selecionar todos
+              </Botao>
+            ) : null}
             {escolhidos.length ? (
               <Botao
                 variante="tertiary"
